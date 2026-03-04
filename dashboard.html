@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard de Suportes</title>
+</head>
+<body>
+  <h1>Pedidos de Suporte</h1>
+
+  <div id="lista-pedidos"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyCo9HbjmX5dA23tOwkLQDZ4nrO89Y95Qc4",
+      authDomain: "assistencia-a7d4c.firebaseapp.com",
+      projectId: "assistencia-a7d4c",
+      storageBucket: "assistencia-a7d4c.appspot.com",
+      messagingSenderId: "996226075467",
+      appId: "1:996226075467:web:a1d7f60d73676717e4f6ce"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    const listaDiv = document.getElementById("lista-pedidos");
+
+    db.collection("pedidos")
+      .orderBy("criadoEm", "desc")
+      .onSnapshot((snapshot) => {
+        listaDiv.innerHTML = "";
+
+        snapshot.forEach((doc) => {
+          const dados = doc.data();
+
+          const div = document.createElement("div");
+          div.style.border = "1px solid #ccc";
+          div.style.margin = "10px";
+          div.style.padding = "10px";
+
+          div.innerHTML = `
+            <strong>Sala:</strong> ${dados.sala}<br>
+            <strong>Descrição:</strong> ${dados.descricao}<br>
+            <strong>Urgência:</strong> ${dados.urgencia}<br>
+            <strong>Estado:</strong> ${dados.estado}<br>
+            <button data-id="${doc.id}" data-estado="em andamento">Em andamento</button>
+            <button data-id="${doc.id}" data-estado="resolvido">Resolvido</button>
+          `;
+
+          listaDiv.appendChild(div);
+        });
+
+        const botoes = document.querySelectorAll("button[data-id]");
+        botoes.forEach((botao) => {
+          botao.addEventListener("click", async () => {
+            const id = botao.getAttribute("data-id");
+            const novoEstado = botao.getAttribute("data-estado");
+            await db.collection("pedidos").doc(id).update({
+              estado: novoEstado
+            });
+          });
+        });
+      });
+  </script>
+</body>
+</html>
