@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <title>Pedido de Suporte</title>
+</head>
+<body>
+  <h1>Pedido de Suporte Técnico</h1>
+
+  <div id="info-sala"></div>
+
+  <form id="form-pedido">
+    <label>Descrição do problema:</label><br>
+    <textarea id="descricao" required></textarea><br><br>
+
+    <label>Urgência:</label><br>
+    <select id="urgencia">
+      <option value="baixa">Baixa</option>
+      <option value="media">Média</option>
+      <option value="alta">Alta</option>
+    </select><br><br>
+
+    <button type="submit">Enviar pedido</button>
+  </form>
+
+  <p id="mensagem"></p>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyCo9HbjmX5dA23tOwkLQDZ4nrO89Y95Qc4",
+      authDomain: "assistencia-a7d4c.firebaseapp.com",
+      projectId: "assistencia-a7d4c",
+      storageBucket: "assistencia-a7d4c.appspot.com",
+      messagingSenderId: "996226075467",
+      appId: "1:996226075467:web:a1d7f60d73676717e4f6ce"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    const params = new URLSearchParams(window.location.search);
+    const sala = params.get("sala") || "Desconhecida";
+    document.getElementById("info-sala").innerText = "Sala / Equipamento: " + sala;
+
+    const form = document.getElementById("form-pedido");
+    const msg = document.getElementById("mensagem");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const descricao = document.getElementById("descricao").value;
+      const urgencia = document.getElementById("urgencia").value;
+
+      try {
+        await db.collection("pedidos").add({
+          sala: sala,
+          descricao: descricao,
+          urgencia: urgencia,
+          estado: "novo",
+          criadoEm: new Date()
+        });
+
+        msg.innerText = "Pedido enviado com sucesso!";
+        form.reset();
+      } catch (erro) {
+        msg.innerText = "Erro ao enviar pedido.";
+      }
+    });
+  </script>
+</body>
+</html>
